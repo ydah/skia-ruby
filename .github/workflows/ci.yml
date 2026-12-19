@@ -72,14 +72,18 @@ jobs:
           echo "SKIA_NATIVE_SOURCE=prebuilt" >> "$GITHUB_ENV"
           if [[ "$RUNNER_OS" == "Linux" ]]; then
             native_dir="$PWD/vendor/native/linux"
-            echo "SKIA_PREBUILT_DIR=$native_dir" >> "$GITHUB_ENV"
-            echo "SKIA_LIBRARY_PATH=$native_dir/libSkiaSharp.so" >> "$GITHUB_ENV"
-            echo "LD_LIBRARY_PATH=$native_dir" >> "$GITHUB_ENV"
+            {
+              echo "SKIA_PREBUILT_DIR=$native_dir"
+              echo "SKIA_LIBRARY_PATH=$native_dir/libSkiaSharp.so"
+              echo "LD_LIBRARY_PATH=$native_dir"
+            } >> "$GITHUB_ENV"
           else
             native_dir="$PWD/vendor/native/darwin"
-            echo "SKIA_PREBUILT_DIR=$native_dir" >> "$GITHUB_ENV"
-            echo "SKIA_LIBRARY_PATH=$native_dir/libSkiaSharp.dylib" >> "$GITHUB_ENV"
-            echo "DYLD_LIBRARY_PATH=$native_dir" >> "$GITHUB_ENV"
+            {
+              echo "SKIA_PREBUILT_DIR=$native_dir"
+              echo "SKIA_LIBRARY_PATH=$native_dir/libSkiaSharp.dylib"
+              echo "DYLD_LIBRARY_PATH=$native_dir"
+            } >> "$GITHUB_ENV"
           fi
 
       - name: Install SkiaSharp native library (Windows)
