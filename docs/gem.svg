@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <title>skia</title>
-  <path fill="#21a687" d="M22 4h36l19 23-6 33-31 18L9 60 3 27Z"/>
-  <path fill="#3bd892" d="M3 27 22 4h36l19 23-37-12Z"/>
-  <path fill="#187b77" d="M9 60 3 27l15 28 22 23Z"/>
-  <path fill="#29d196" d="m71 60 6-33-15 28-22 23Z"/>
-  <path d="M22 52Q40 14 58 52 M25 46V27h30v19 M22 49h6v6h-6z M52 49h6v6h-6z" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" stroke-linecap="round" stroke-linejoin="round">
+  <title>skia — An S-shaped brush stroke</title>
+  <path fill="#078E9E" d="M76 9C26-3 2 53 48 58Q84 64 11 86C88 113 118 45 55 40Q23 34 76 9Z"/>
+  <path fill="#58BDE4" d="M11 86Q78 107 90 62 65 86 38 76Z"/>
+  <g transform="rotate(35 69 28)"><rect fill="#ED7E3D" x="64" y="4" width="11" height="40" rx="5"/><rect fill="#727F94" x="62" y="34" width="15" height="11" rx="1"/><path fill="#323953" d="M62 45H77Q80 63 62 67 68 59 62 45Z"/></g>
 </svg>
