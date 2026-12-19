@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | skia</title>
+  <meta name="description" content="Ruby bindings for the Skia 2D graphics library.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">skia</a>
+    <a href="https://github.com/ydah/skia-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#status">Status</a>
+<a href="#requirements">Requirements</a>
+<a href="#installing-native-library">Installing Native Library</a>
+<a href="#quick-start">Quick Start</a>
+<a href="#pdf-example">PDF Example</a>
+<a href="#runtime-shader-example">Runtime Shader Example</a>
+<a href="#api-coverage-skia-docs-parity">API Coverage (Skia docs parity)</a>
+<a href="#concurrency-policy">Concurrency policy</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/skia-ruby#readme">skia README on main</a>. Check the <a href="https://rubygems.org/gems/skia">published version</a> for release availability.</p>
+<h2 id="status">Status</h2>
+<p>This project provides a practical, SkiaSharp-compatible API surface in Ruby, with a mix of:</p>
+<ul>
+<li>native-backed features through SkiaSharp C API</li>
+<li>Ruby convenience/typed layers for ergonomic usage</li>
+</ul>
+<h3>Native-backed (current)</h3>
+<ul>
+<li><code>Surface</code> / <code>Canvas</code> / <code>Paint</code> / <code>Path</code> / <code>PathMeasure</code> / <code>Region</code> / <code>Image</code> / <code>Shader</code></li>
+<li>Shape and path drawing (rect, rrect, arc, points, softened shadows, picture playback)</li>
+<li>Mesh and sprite drawing (<code>draw_vertices</code>, <code>draw_atlas</code>, <code>draw_patch</code>)</li>
+<li><code>Document</code> PDF and XPS output
+<ul>
+<li>file output</li>
+<li>memory stream output</li>
+<li>metadata (<code>title</code>, <code>author</code>, <code>creation</code>, <code>pdfa</code>, etc.)</li>
+</ul>
+</li>
+<li><code>Picture</code> recording / playback / serialization</li>
+<li><code>RuntimeEffect</code> (SkSL compile and shader creation)</li>
+<li><code>Skottie</code> (Lottie JSON animation load/seek/render, font and external/data-URI resource providers)</li>
+<li>Encoders (<code>PNG</code>, <code>JPEG</code>, <code>WEBP</code>)</li>
+<li><code>Codec</code> metadata, EXIF orientation, and frame decoding for animated GIF/WebP inputs</li>
+<li>SVG canvas output and sampled image resize/scale helpers</li>
+</ul>
+<h3>Ruby layer (current)</h3>
+<ul>
+<li>Geometry/value types
+<ul>
+<li><code>Point</code>, <code>Rect</code>, <code>RRect</code>, <code>Matrix</code>, <code>ImageInfo</code>, <code>ColorSpace</code></li>
+</ul>
+</li>
+<li>Effect wrappers
+<ul>
+<li><code>MaskFilter</code>, color-matrix/table <code>ColorFilter</code>, <code>ImageFilter</code>, <code>PathEffect</code>, <code>Blender</code></li>
+</ul>
+</li>
+<li>Pixel APIs
+<ul>
+<li><code>Bitmap</code>, <code>Pixmap</code>, <code>read_pixels</code> helpers, optional <code>Pixmap</code>/<code>Numo::NArray</code> conversion</li>
+</ul>
+</li>
+<li>Text primitives
+<ul>
+<li><code>Font</code>, <code>Typeface</code>, <code>FontManager</code> system-font enumeration/fallback, <code>TextBlob</code></li>
+</ul>
+</li>
+<li>Structured helpers
+<ul>
+<li><code>Textlayout</code> (<code>Shaper</code>, <code>Paragraph</code>)</li>
+<li><code>Svg::Dom</code> (<code>&lt;path&gt;</code> load and draw)</li>
+</ul>
+</li>
+</ul>
+<h3>Native build note</h3>
+<ul>
+<li>Text layout modules (<code>skunicode</code>, <code>skshaper</code>, <code>skparagraph</code>) are generally not exposed in <code>libSkiaSharp</code> builds.</li>
+<li>This gem checks symbol availability at runtime and raises <code>UnsupportedOperationError</code> with the missing symbol names.</li>
+</ul>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby 3.2+</li>
+<li>SkiaSharp native library (<code>libSkiaSharp</code>)
+<ul>
+<li>macOS: <code>libSkiaSharp.dylib</code></li>
+<li>Linux: <code>libSkiaSharp.so</code></li>
+<li>Windows: <code>libSkiaSharp.dll</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="installing-native-library">Installing Native Library</h2>
+<p>The gem loads <code>libSkiaSharp</code> from <code>SKIA_LIBRARY_PATH</code>, the user data directory, project/vendor directories,
+the current working directory, or the system path. If loading fails, the error lists every searched path.</p>
+<h3>Recommended (script-based)</h3>
+<p>Use the bundled installer scripts (defaults to prebuilt download):</p>
+<pre><code class="language-bash">scripts/install_native_skia.sh prebuilt
+export SKIA_NATIVE_SOURCE=prebuilt
+export SKIA_PREBUILT_DIR=&quot;$PWD/vendor/native/$(uname | tr '[:upper:]' '[:lower:]')&quot;
+</code></pre>
+<p>For repository development, the equivalent Rake task is:</p>
+<pre><code class="language-bash">bundle exec rake skia:install_native
+</code></pre>
+<p>On Windows:</p>
+<pre><code class="language-powershell">.\scripts\install_native_skia.ps1 -Mode prebuilt
+$env:SKIA_NATIVE_SOURCE = &quot;prebuilt&quot;
+$env:SKIA_PREBUILT_DIR = &quot;$pwd\\vendor\\native\\windows&quot;
+</code></pre>
+<p><code>SKIA_NATIVE_SOURCE</code> modes:</p>
+<ul>
+<li><code>auto</code>: explicit path / local / prebuilt / system fallback</li>
+<li><code>local</code>: use local library only (<code>SKIA_LIBRARY_PATH</code> required)</li>
+<li><code>prebuilt</code>: use prebuilt vendor path (<code>SKIA_PREBUILT_DIR</code> or <code>vendor/native/&lt;platform&gt;</code>)</li>
+</ul>
+<h3>macOS</h3>
+<pre><code class="language-bash">curl -L -o skiasharp.nupkg \
+  https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.macos/3.119.2/skiasharp.nativeassets.macos.3.119.2.nupkg
+unzip skiasharp.nupkg -d skiasharp-extract
+cp skiasharp-extract/runtimes/osx/native/libSkiaSharp.dylib .
+</code></pre>
+<h3>Linux</h3>
+<pre><code class="language-bash">curl -L -o skiasharp.nupkg https://www.nuget.org/api/v2/package/SkiaSharp.NativeAssets.Linux.x64
+unzip skiasharp.nupkg -d skiasharp-extract
+cp skiasharp-extract/runtimes/linux-x64/native/libSkiaSharp.so .
+</code></pre>
+<h3>Windows</h3>
+<pre><code class="language-powershell">Invoke-WebRequest -Uri https://www.nuget.org/api/v2/package/SkiaSharp.NativeAssets.Win32 -OutFile skiasharp.nupkg
+Expand-Archive skiasharp.nupkg -DestinationPath skiasharp-extract
+copy skiasharp-extract\runtimes\win-x64\native\libSkiaSharp.dll .
+</code></pre>
+<h2 id="quick-start">Quick Start</h2>
+<pre><code class="language-ruby">require 'skia'
+
+surface = Skia::Surface.make_raster(640, 480)
+
+surface.draw do |canvas|
+  canvas.clear(Skia::Color::WHITE)
+
+  paint = Skia::Paint.new
+  paint.antialias = true
+  paint.color = Skia::Color::RED
+
+  canvas.draw_circle(320, 240, 100, paint)
+end
+
+surface.save_png('output.png')
+</code></pre>
+<p>Render a script whose final expression is a <code>Surface</code>, <code>Image</code>, or encoded <code>Data</code>:</p>
+<pre><code class="language-bash">skia render drawing.rb -o output.png
+skia info output.png
+skia lottie animation.json --frame 12 -o frame.webp
+</code></pre>
+<p>Generate an Open Graph/social card with the high-level helper:</p>
+<pre><code class="language-ruby">Skia::Card.new(
+  title: 'Shipping fast graphics from Ruby',
+  author: '@rubyist',
+  site_name: 'example.com',
+  tags: %w[Ruby Graphics]
+).save('social-card.png')
+</code></pre>
+<p>For Rails Active Storage variants, configure the transformer in an initializer after Active Storage is loaded:</p>
+<pre><code class="language-ruby">ActiveStorage.variant_transformer = Skia::ActiveStorageTransformer
+</code></pre>
+<p>The adapter supports <code>resize_to_limit</code>, <code>resize_to_fit</code>, <code>resize_to_fill</code>, <code>resize_and_pad</code>, <code>crop</code>, and <code>rotate</code>.
+Unsupported operations fail before processing instead of being silently ignored.</p>
+<p>For deterministic cleanup, every <code>Surface</code> factory also accepts a block:</p>
+<pre><code class="language-ruby">Skia::Surface.make_raster(640, 480) do |surface|
+  surface.canvas.clear(Skia::Color::WHITE)
+  surface.save_png('output.png')
+end # native surface is released here, including when the block raises
+</code></pre>
+<h2 id="pdf-example">PDF Example</h2>
+<pre><code class="language-ruby">require 'skia'
+
+Skia::Document.create_pdf('output.pdf', metadata: {
+  title: 'My Report',
+  author: 'skia-ruby',
+  creation: Time.now,
+  raster_dpi: 144.0,
+  encoding_quality: 90
+}) do |doc|
+  doc.page(612, 792) do |canvas|
+    canvas.clear(Skia::Color::WHITE)
+
+    font = Skia::Font.new(nil, 24.0)
+    paint = Skia::Paint.new
+    paint.color = Skia::Color::BLACK
+
+    canvas.draw_text('Hello, PDF!', 50, 100, font, paint)
+  end
+end
+</code></pre>
+<h2 id="runtime-shader-example">Runtime Shader Example</h2>
+<pre><code class="language-ruby">require 'skia'
+
+sksl = &lt;&lt;~SKSL
+  half4 main(float2 coord) {
+    half r = coord.x / 640.0;
+    half g = coord.y / 360.0;
+    return half4(r, g, 0.35, 1.0);
+  }
+SKSL
+
+effect = Skia::RuntimeEffect.make_for_shader(sksl)
+shader = effect.make_shader
+
+surface = Skia::Surface.make_raster(640, 360)
+paint = Skia::Paint.new
+paint.shader = shader
+
+surface.draw do |canvas|
+  canvas.draw_rect(Skia::Rect.from_wh(640, 360), paint)
+end
+
+surface.save_png('runtime_effect.png')
+</code></pre>
+<h2 id="api-coverage-skia-docs-parity">API Coverage (Skia docs parity)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core drawing (<code>Surface</code>/<code>Canvas</code>/<code>Paint</code>/<code>Path</code>)</td>
+<td>Implemented</td>
+<td>Includes PathOps, PathMeasure, Region, clip and quick-reject APIs</td>
+</tr>
+<tr>
+<td>Shape/text primitives (<code>RRect</code>, <code>TextBlob</code>)</td>
+<td>Implemented</td>
+<td>Includes glyph-positioned and path-following text drawing</td>
+</tr>
+<tr>
+<td>Effects (<code>MaskFilter</code>, <code>ColorFilter</code>, <code>ImageFilter</code>, <code>PathEffect</code>, <code>Blender</code>)</td>
+<td>Implemented</td>
+<td>Includes color matrices/tables and runtime color filters/blenders</td>
+</tr>
+<tr>
+<td>Pixel and color APIs (<code>Bitmap</code>, <code>Pixmap</code>, <code>ImageInfo</code>, <code>ColorSpace</code>)</td>
+<td>Implemented</td>
+<td>Read/copy/access pixel-level data</td>
+</tr>
+<tr>
+<td>Image and shader extensions</td>
+<td>Implemented</td>
+<td>Includes gradients and runtime shader compilation</td>
+</tr>
+<tr>
+<td>PDF document APIs</td>
+<td>Implemented</td>
+<td>File/memory output and metadata are supported</td>
+</tr>
+<tr>
+<td>XPS document APIs</td>
+<td>Platform-specific</td>
+<td>File/memory and multi-page output are supported by Windows libSkiaSharp builds</td>
+</tr>
+<tr>
+<td><code>skottie</code> (Lottie)</td>
+<td>Implemented</td>
+<td>JSON load/seek/render plus font manager and resource-provider builders</td>
+</tr>
+<tr>
+<td>SVG path / SVG DOM</td>
+<td>Implemented</td>
+<td>SVG canvas output plus paths, shapes, text, groups, and linear/radial gradient fills</td>
+</tr>
+<tr>
+<td>GPU-oriented surface constructors</td>
+<td>Partial</td>
+<td>Requires externally managed native GPU context pointers</td>
+</tr>
+<tr>
+<td>Text layout modules (<code>skunicode</code>, <code>skshaper</code>, <code>skparagraph</code>)</td>
+<td>Partial</td>
+<td>Ruby API is available; native symbols may be absent depending on <code>libSkiaSharp</code> build</td>
+</tr>
+</tbody>
+</table>
+<h2 id="concurrency-policy">Concurrency policy</h2>
+<ul>
+<li>Independent <code>Surface</code>, <code>Canvas</code>, <code>Paint</code>, and other native objects may be created and used in separate threads.</li>
+<li>Do not use the same mutable native-backed object concurrently. Synchronization remains the caller's responsibility.</li>
+<li>A <code>Canvas</code> keeps its parent <code>Surface</code> alive, and borrowed pixel/effect objects keep their native owner alive.</li>
+<li>Native-backed objects are not Ractor-shareable. Build and render them inside the Ractor that owns them.</li>
+</ul>
+<p>CI exercises independent surface rendering from multiple threads. Ractor support will require an isolation-safe FFI boundary and is not currently claimed.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/skia">RubyGems</a>
+  <a href="https://github.com/ydah/skia-ruby#readme">README</a>
+  <a href="https://github.com/ydah/skia-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
