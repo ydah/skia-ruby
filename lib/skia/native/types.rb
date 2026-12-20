@@ -53,8 +53,8 @@ module Skia
       :rgba_1010102, 7,
       :rgb_101010x,  8,
       :gray_8,       9,
-      :rgba_f16,    10,
-      :rgba_f32,    11
+      :rgba_f16, 10,
+      :rgba_f32, 11
     ]
 
     enum :sk_alphatype_t, [
